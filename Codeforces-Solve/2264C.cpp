@@ -21,12 +21,15 @@ void solve() {
     for(ll i = 0; i < n; i++) cin >> v[i];
 
     sort(v.rbegin(), v.rend());
+
     vector<ll> ans(n);
     ll sum = v[0];
     for(ll i = 1; i < n; i++) {
-        ans[i] = (ans[i - 1] * fact[i - 1]) % mod;
-        ll temp = ((sum - v[i]) * fact[i - 1]) % mod;
+        ans[i] = (ans[i - 1] * i) % mod;
+        
+        ll temp = (((sum - ((v[i] * i) % mod)) % mod) * fact[i - 1]) % mod;
         ans[i] = (ans[i] + temp) % mod;
+        sum += v[i];
     } 
     cout << ans[n - 1] << endl;
 } 
