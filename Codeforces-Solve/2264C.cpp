@@ -20,16 +20,16 @@ void solve() {
     vector<ll> v(n);
     for(ll i = 0; i < n; i++) cin >> v[i];
 
-    sort(v.rbegin(), rend());
+    sort(v.rbegin(), v.rend());
     vector<ll> ans(n);
-    ll sum = 0;
-    for(ll i = 0; i < n; i++) {
-        
-    }
-
-    
-
-}
+    ll sum = v[0];
+    for(ll i = 1; i < n; i++) {
+        ans[i] = (ans[i - 1] * fact[i - 1]) % mod;
+        ll temp = ((sum - v[i]) * fact[i - 1]) % mod;
+        ans[i] = (ans[i] + temp) % mod;
+    } 
+    cout << ans[n - 1] << endl;
+} 
 
 int main() {
     ios_base::sync_with_stdio(false);
