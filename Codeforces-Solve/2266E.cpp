@@ -23,15 +23,7 @@ void func(ll n, ll k, vector<ll> &dp) {
         if(isPrime[i]) dp[i] = 1;
     }
 
-    // for(ll i = 2; i <= n; i++) {
-    //     if(isPrime[i]) {
-    //         for(ll j = i; j <= n; j += i) {
-    //             ll temp = j / i;
-    //             ll lagbe = (dp[temp] * i) + 1;
-    //             dp[j] = min(dp[j], lagbe);
-    //         }
-    //     }
-    // }
+   
     for(ll i = k + 1; i <= n; i++) {
         for(ll j = 2; j * j <= i; j++) {
             if(i % j == 0) {
@@ -61,9 +53,8 @@ void solve() {
     }
     vector<ll> dp(n + 1, 1e9);
     func(n, k, dp);
-
+    
     // for(ll i = 1; i <=n; i++) cout << i << " " << dp[i] << endl;
-
     ll ans = 0;
     for(ll i = 0; i < n; i++) {
         ans += dp[v[i]];
