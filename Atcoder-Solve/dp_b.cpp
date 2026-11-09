@@ -20,10 +20,16 @@ ll func(ll i, ll n, ll k) {
 }
 
 void solve() {
-    ll n;
-    cin >> n;
-    vector<ll> a(n), b(n), c(n);
-    for(ll i = 0; i < n; i++) cin >> a[i];
+    ll n, k;
+    cin >> n >> k;
+
+    for(ll i = 0; i < n; i++) {
+        cin >> h[i];
+    }
+
+    memset(dp, -1,  sizeof(dp));
+    ll ans = func(0, n, k);
+    cout << ans << endl;
 }
 int main() {
     ios_base::sync_with_stdio(NULL); 
