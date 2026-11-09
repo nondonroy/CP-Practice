@@ -11,9 +11,8 @@ string s;
 
 ll func(ll i, ll j) {
     if(i >= n || j >= m) return 0;
-
     ll &ans = dp[i][j];
-    if(ans != -1)return ans;
+    if(ans != -1) return ans;
 
     ans = max(ans, func(i + 1, j));
     ans = max(ans, func(i, j + 1));
@@ -29,7 +28,7 @@ void path(ll i, ll j) {
 
     ans1 = func(i + 1, j);
     ans2 = func(i, j + 1);
-    if(a[i] == b[j]) ans3 = func(i + 1, j + 1);
+    if(a[i] == b[j]) ans3 = func(i + 1, j + 1) + 1;
 
     ll mx = max({ans1, ans2, ans3});
     if(ans1 == mx) path(i + 1, j);
@@ -44,7 +43,7 @@ void path(ll i, ll j) {
 void solve() {
     cin >> a;
     cin >> b;
-
+    
     n = a.length();
     m = b.length();
 
@@ -52,8 +51,8 @@ void solve() {
 
     ll tt = func(0, 0);
     path(0, 0);
-    cout << tt << endl;
-    cout << s.size() << endl;
+    
+    cout << s << endl;
 }
 int main() {
     ios_base::sync_with_stdio(NULL); 
