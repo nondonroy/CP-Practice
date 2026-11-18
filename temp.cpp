@@ -1,59 +1,78 @@
-#include<bits/stdc++.h>
+#include <bits/stdc++.h>
 using namespace std;
-#define ll long long int
+
+#define ll long long
 #define endl '\n'
-#define pb push_back
 
+const ll MOD = 998244353;
 
-ll dp[20][2][2][2][10]; // idx, tight, st, flag, front_digit 
-ll func(ll idx, ll tight, ll st, ll flag, ll front, string &s, ll n) {
-    if(idx >= n) return flag;
-    ll &ans = dp[idx][tight][st][flag][front];
-    if(ans != -1) return ans;
+ll dp[20][2][1024][2];
+bool vis[20][2][1024][2];
+
+ll pw[20];
+
+pair<ll,ll> func(ll idx, ll tight, ll mask, ll started,
+                 ll k, string &s, ll n) {
+
+    if(idx == n) {
+        if(__builtin_popcount(mask) <= k)
+            return {1, 0};
+
+        return {0, 0};
+    }
+
+    if(vis[idx][tight][mask][started])
+        return dp[idx][tight][mask][started];
+
+    vis[idx][tight][mask][started] = 1;
 
     ll limit = tight ? s[idx] - '0' : 9;
-    ans = 0;
-    for(ll i = 0; i <= limit; i++) {
-        ll new_tight = tight & (s[idx] - '0' == i);
-        ll new_st = (i > 0) | st;
-        ll new_front = front == 0 ? i : front;  
-        ll new_flag = st && (i < new_front);
-        
-        ans += (func(idx + 1, new_tight, new_st, new_flag, new_front, s, n));
+
+    ll cnt = 0, sum = 0;
+
+    for(ll d = 0; d <= limit; d++) {
+
+        ll ntight = tight && (d == limit);
+
+        ll nstarted = started || (d != 0);
+
+        ll nmask = mask;
+
+        if(nstarted)
+            nmask |= (1 << d);
+
+        auto [c, sm] = func(
+            idx + 1,
+            ntight,
+            nmask,
+            nstarted,
+            k, s, n
+        );
+
+        cnt = (cnt + c) % MOD;
+
+        ll contribution = (d * pw[n - idx - 1]) % MOD;
+        contribution = (contribution * c) % MOD;
+
+        sum = (sum + sm + contribution) % MOD;
     }
-    return ans;
+
+    return dp[idx][tight][mask][started] = {cnt, sum};
 }
-    
 
+ll solve(ll x, ll k) {
 
-void solve() {
-    ll n, m;
-    cin >> n >> m;
+    if(x < 0) return 0;
 
-    n--;
-    string a = to_string(n);
-    string b = to_string(m);
-    
+    string s = to_string(x);
+    ll n = s.size();
 
-    memset(dp, -1, sizeof(dp));
-    ll r = func(0, 1, 0, 0, 0, b, (ll)b.length());
+    memset(vis, 0, sizeof(vis));
 
-    memset(dp, -1, sizeof(dp));
-    ll l = func(0, 1, 0, 0, 0, a, (ll)a.length());
-    cout << (r - l) << endl; 
-    //cout << l << endl;
-} 
+    pw[0] = 1;
 
-int main() {
-    ios_base::sync_with_stdio(false);
-    cin.tie(NULL);
+    for(ll i = 1; i <= n; i++)
+        pw[i] = (pw[i-1] * 10) % MOD;
 
-    ll t = 1;
-    // cin >> t;
-
-    while(t--) {
-        solve();
-    }
-
-    return 0;
+    return func(0, 1, 0, 0, k, s, n).second;
 }
