@@ -16,13 +16,17 @@ void solve() {
 
     vector<vector<char>> mat(n, vector<char> (m));
     pair<ll, ll> st, des;
+     vector<pair<ll, ll>> star_st, star_des;
     ll cnt = 0;
     for(ll i = 0; i < n; i++) {
         for(ll j = 0; j < m; j++) {
             cin >> mat[i][j];
             if(mat[i][j] == 'P') st = {i, j};
             if(mat[i][j] == 'D') des = {i, j};
-            if(mat[i][j] == '*') cnt++;
+            if(mat[i][j] == '*') {
+                cnt++;
+                // star.pb({i, j});
+            }
         }
     }
 
@@ -52,7 +56,7 @@ void solve() {
             
             vis[x][y] = true;
             dist_from_st[x][y] = 1 + dist_from_st[i][j];
-            q.push({x, y});
+           if(mat[x][y] != '*') q.push({x, y});
         }
     }
 
@@ -79,7 +83,7 @@ void solve() {
             
             vis2[x][y] = true;
             dist_from_des[x][y] = 1 + dist_from_des[i][j];
-            q2.push({x, y});
+            if(mat[x][y] != '*') q2.push({x, y});
         }
     }
 
@@ -92,64 +96,24 @@ void solve() {
         cout << ans << endl;
         return;
     }
-
-    pair<ll, ll> close_from_st, close_from_des;
-    ll st_val = inf, des_val =  inf;
     for(ll i = 0; i < n; i++) {
         for(ll j = 0; j < m; j++) {
-            if(mat[i][j] == '*') {
-                if(st_val > dist_from_st[i][j]) {
-                    st_val =  dist_from_st[i][j];
-                    close_from_st = {i, j};
-                }
-                if(des_val > dist_from_des[i][j]) {
-                    des_val =  dist_from_des[i][j];
-                    close_from_des = {i, j};
-                }
-            }
+            if(mat[i][j] == '*' && dist_from_st[i][j] != inf) star_st.pb({i, j});
+            if(mat[i][j] == '*' && dist_from_des[i][j] != inf) star_des.pb({i, j});
         }
     }
-    if(close_from_st != close_from_des) {
-        ans = min(ans, dist_from_st[close_from_st.first][close_from_st.second] + dist_from_des[close_from_des.first][close_from_des.second] + 1);
-    }
-    else {
-        if(st_val < des_val) {
-            des_val = inf;
-            for(ll i = 0; i < n; i++) {
-                for(ll j = 0; j < m; j++) {
-                    if(i == close_from_st.first &&
-                        j == close_from_st.second) continue;
 
-                    if(mat[i][j] == '*') {
-                         if(des_val > dist_from_des[i][j]) {
-                             des_val =  dist_from_des[i][j];
-                             close_from_des = {i, j};
-                        }
-                    }
-                }
-            }
-            ans = min(ans, dist_from_st[close_from_st.first][close_from_st.second] + dist_from_des[close_from_des.first][close_from_des.second] + 1);
-        }
-        else {
-            st_val = inf;
-            for(ll i = 0; i < n; i++) {
-                for(ll j = 0; j < m; j++) {
-                    if(i == close_from_des.first &&
-                        j == close_from_des.second) continue;
 
-                    if(mat[i][j] == '*') {
-                         if(st_val > dist_from_st[i][j]) {
-                             st_val =  dist_from_st[i][j];
-                             close_from_st = {i, j};
-                         }
-                    }
-                }
-            }
-            ans = min(ans, dist_from_st[close_from_st.first][close_from_st.second] + dist_from_des[close_from_des.first][close_from_des.second] + 1);
+    for(ll i = 0 ; i < star_st.size(); i++) {
+        for(ll j = 0; j < star_des.size(); j++) {
+
+            ans = min(ans, dist_from_st[star_st[i].first][star_st[i].second] +
+             dist_from_des[star_des[j].first][star_des[j].second] + 1 + (star_st[i] == star_des[j]));
         }
     }
     if(ans == inf) cout << "impossible" << endl;
     else cout << ans << endl;
+   
 
     
 } 
